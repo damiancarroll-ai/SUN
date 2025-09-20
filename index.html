@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KRW & JPY → AUD Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #0b1220;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --brand: #22d3ee;
+      --brand-2: #38bdf8;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --error: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 70% -10%, rgba(56,189,248,.12), transparent 60%),
+                  radial-gradient(900px 500px at -10% 20%, rgba(34,211,238,.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+    .shell { width: min(920px, 100%); }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border: 1px solid rgba(148,163,184,.18);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      overflow: hidden;
+    }
+    header {
+      padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(56,189,248,.08));
+      border-bottom: 1px solid rgba(148,163,184,.18);
+    }
+    header h1 { margin: 0 0 6px; font-size: clamp(20px, 3vw, 28px); letter-spacing: 0.2px; }
+    header p { margin: 0; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(2,6,23,.6), rgba(2,6,23,.3));
+      border: 1px solid rgba(148,163,184,.18);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+    .rate { font-weight: 600; color: var(--brand); }
+
+    .input { display: flex; align-items: center; gap: 10px; background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.25); border-radius: 12px; padding: 12px 14px; }
+    .currency { font-weight: 700; color: var(--brand-2); white-space: nowrap; min-width: 46px; text-align: center; }
+    input[type="text"] { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font: inherit; font-weight: 600; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+    .result { margin-top: 12px; font-size: clamp(22px, 3.2vw, 28px); font-weight: 800; letter-spacing: .2px; }
+    .result small { color: var(--muted); font-weight: 600; font-size: .7em; margin-left: 6px; }
+
+    .footer { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); border-top: 1px solid rgba(148,163,184,.18); font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .rates { display: grid; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="card">
+      <header>
+        <h1>KRW & JPY → AUD Calculator</h1>
+        <p>Enter an amount in <strong>Korean won</strong> or <strong>Japanese yen</strong>. Results update instantly using your fixed rates.</p>
+      </header>
+
+      <div class="grid" role="group" aria-label="Currency inputs">
+        <section class="panel" aria-labelledby="krw-label">
+          <div class="label">
+            <div id="krw-label">Korean Won → AUD</div>
+            <div class="rate mono" title="Fixed rate">780 KRW = 1 AUD</div>
+          </div>
+          <div class="input">
+            <div class="currency">KRW</div>
+            <input id="krw" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount in won" aria-describedby="krw-hint" />
+          </div>
+          <div class="hint" id="krw-hint">Tip: you can paste numbers with commas, spaces, or currency symbols — we'll clean it.</div>
+          <div class="result" id="krw-out">$0.00 <small>AUD</small></div>
+        </section>
+
+        <section class="panel" aria-labelledby="jpy-label">
+          <div class="label">
+            <div id="jpy-label">Japanese Yen → AUD</div>
+            <div class="rate mono" title="Fixed rate">87.09 JPY = 1 AUD</div>
+          </div>
+          <div class="input">
+            <div class="currency">JPY</div>
+            <input id="jpy" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount in yen" aria-describedby="jpy-hint" />
+          </div>
+          <div class="hint" id="jpy-hint">Same deal — paste any number format, we'll parse it.</div>
+          <div class="result" id="jpy-out">$0.00 <small>AUD</small></div>
+        </section>
+      </div>
+
+      <div class="footer">
+        <div class="rates">
+          <div>Using fixed rates: <span class="mono">1 AUD = 780 KRW</span> & • <span class="mono">1 AUD = 87.09 JPY</span></div>
+          <div>Change the constants in code if your rates change.</div>
+        </div>
+        <div class="mono" id="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KRW_PER_AUD = 780;
+      const JPY_PER_AUD = 87.09;
+
+      const el = (id) => document.getElementById(id);
+      const krwIn = el('krw');
+      const jpyIn = el('jpy');
+      const krwOut = el('krw-out');
+      const jpyOut = el('jpy-out');
+      const status = el('status');
+
+      function parseNumber(input) {
+        if (!input) return 0;
+        let s = String(input).trim()
+          .replace(/[\u00A0\s]/g, '')
+          .replace(/[A-Za-z$₩¥₣€£₫₨₹₺₩₴₦฿₿]/g, '')
+          .replace(/,/g, '');
+        const firstDot = s.indexOf('.');
+        if (firstDot !== -1) {
+          s = s.slice(0, firstDot + 1) + s.slice(firstDot + 1).replace(/\./g, '');
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function formatAUD(value) {
+        return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'AUD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+      }
+
+      function calcKRWtoAUD() {
+        const won = parseNumber(krwIn.value);
+        const aud = won / KRW_PER_AUD;
+        krwOut.innerHTML = `${formatAUD(aud)} <small>AUD</small>`;
+      }
+
+      function calcJPYtoAUD() {
+        const yen = parseNumber(jpyIn.value);
+        const aud = yen / JPY_PER_AUD;
+        jpyOut.innerHTML = `${formatAUD(aud)} <small>AUD</small>`;
+      }
+
+      ['input', 'change', 'paste'].forEach(evt => {
+        krwIn.addEventListener(evt, calcKRWtoAUD);
+        jpyIn.addEventListener(evt, calcJPYtoAUD);
+      });
+
+      [krwIn, jpyIn].forEach(node => node.addEventListener('focus', () => node.select()));
+
+      calcKRWtoAUD();
+      calcJPYtoAUD();
+
+      status.textContent = 'Live conversion • fixed rates';
+    })();
+  </script>
+</body>
+</html>
